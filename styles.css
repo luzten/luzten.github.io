@@ -1,5 +1,6 @@
 /* LUZTEN: estilos de la página */
 :root {
+  --chrome: 440px;
   --bg: #0F0E0D;
   --bg2: #171513;
   --cream: #EADBC4;
@@ -59,23 +60,25 @@ img { display: block; }
 /* Ventajas */
 .perks { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); }
 .perks .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 40px; padding-top: 28px; padding-bottom: 28px; }
-.perk { flex: 1 1 240px; max-width: 340px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.perk { flex: 1 1 240px; max-width: 320px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
 .perk strong { font-size: 16px; color: var(--text); }
 .perk span { font-size: 15px; line-height: 1.5; color: var(--smoke); }
+.lead, .perk span, .rack-head p, .rack-item p, .step p, .cta-text p, .hero h1, .cta h2 { text-wrap: balance; }
 
 /* Perchero */
 .rack { position: relative; }
 .rack-sticky { position: relative; display: flex; flex-direction: column; overflow: hidden; padding-top: 72px; padding-bottom: 48px; }
-.rack-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 24px; width: 100%; }
-.rack-head h2 { margin: 0; font-size: clamp(36px, 4.6vw, 64px); line-height: 1; font-weight: 900; }
+.rack-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: clamp(10px, 2.4svh, 24px); width: 100%; }
+.rack-head h2 { margin: 0; font-size: clamp(32px, min(4.6vw, 6.6svh), 64px); line-height: 1.05; font-weight: 900; padding-top: .06em; }
 .rack-head p { margin: 0 auto; font-size: 16px; color: var(--smoke); max-width: 34em; }
 .rack-count { font-family: "Exo 2", sans-serif; font-style: italic; font-weight: 800; font-size: 20px; color: var(--cream); }
 .rack-stage { position: relative; }
 .rack-spot { position: absolute; left: 50%; top: -140px; width: min(96vw, 900px); height: calc(100% + 180px); transform: translateX(-50%); background: radial-gradient(ellipse 46% 70% at 50% 34%, rgba(255, 232, 196, .2), rgba(255, 232, 196, .06) 55%, transparent 78%); -webkit-clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); pointer-events: none; }
 .rack-track { position: relative; display: flex; gap: var(--gap); padding: 0 calc(50% - var(--item) / 2) 8px; }
-.rack-item { flex: none; width: var(--item); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.rack-item { flex: none; width: var(--item); display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(8px, 1.6svh, 14px); }
 .card { width: 100%; aspect-ratio: 9 / 10; perspective: 1400px; }
-.js-motion .card { max-height: 48svh; width: auto; aspect-ratio: 9 / 10; height: min(calc(var(--item) * 10 / 9), 48svh); }
+/* La camisa usa el alto que sobra en la pantalla, para que todo el bloque quepa sin cortarse */
+.js-motion .card { width: auto; aspect-ratio: 9 / 10; height: clamp(170px, calc(100vh - var(--chrome)), calc(var(--item) * 10 / 9)); height: clamp(170px, calc(100svh - var(--chrome)), calc(var(--item) * 10 / 9)); }
 .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
 .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 46%, #000 50%, transparent 97%); mask-image: radial-gradient(ellipse 68% 72% at 50% 46%, #000 50%, transparent 97%); }
 .face.back { transform: rotateY(180deg); }
@@ -87,7 +90,7 @@ img { display: block; }
 .price { font-weight: 800; font-size: 22px; color: var(--cream); }
 .rack-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 .rack-btns .btn { min-height: 44px; padding: 10px 18px; font-size: 15px; }
-.rack-bar { position: relative; z-index: 2; height: 3px; background: var(--line); border-radius: 2px; margin: 28px auto 0; width: min(320px, 60vw); overflow: hidden; }
+.rack-bar { position: relative; z-index: 2; height: 3px; flex: none; background: var(--line); border-radius: 2px; margin: clamp(12px, 2.6svh, 28px) auto 0; width: min(320px, 60vw); overflow: hidden; }
 .rack-bar span { display: block; height: 100%; background: var(--cream); transform-origin: left; transform: scaleX(0); }
 .hint-static { display: none; }
 
@@ -98,7 +101,7 @@ html:not(.js-motion) .rack-bar, html:not(.js-motion) .rack-count, html:not(.js-m
 html:not(.js-motion) .hint-static { display: block; }
 
 /* Con animación: el perchero queda fijo y avanza al bajar */
-.js-motion .rack-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; justify-content: center; padding-top: 20px; padding-bottom: 20px; }
+.js-motion .rack-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; justify-content: center; justify-content: safe center; padding-top: clamp(12px, 2.6svh, 24px); padding-bottom: clamp(12px, 2.6svh, 24px); }
 .js-motion .rack-track { will-change: transform; }
 .js-motion .rack-item { opacity: calc(1 - .62 * var(--d, 0)); transform: scale(calc(1 - .12 * var(--d, 0))); transform-origin: 50% 30%; }
 .js-motion .rack-info { opacity: calc(1 - 1.5 * var(--d, 0)); }
@@ -154,4 +157,11 @@ footer .brand { font-size: 22px; }
   .rack-head { margin-bottom: 16px; }
   .rack-head p { font-size: 15px; }
   .rack-item h3 { font-size: 26px; }
+  :root { --chrome: 430px; }
+  .rack-btns { width: max-content; flex-wrap: nowrap; gap: 6px; }
+  .rack-btns .btn { padding: 10px 14px; font-size: 14px; }
+}
+/* Pantallas muy bajas: se ocultan los textos secundarios del perchero para que los botones siempre quepan */
+@media (max-height: 560px) {
+  .js-motion .rack-head p, .js-motion .rack-item p { display: none; }
 }
