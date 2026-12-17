@@ -4,12 +4,15 @@
    whatsapp: número con indicativo de país, sin "+", espacios ni guiones.
              Ejemplo: "573001234567"
    instagram: usuario sin "@". Ejemplo: "luz__ten"
+   sitio: la dirección de la página, sin "/" al final.
    Con WhatsApp puesto, los botones de pedido abren WhatsApp con el
-   mensaje de la camisa elegida. Sin WhatsApp, abren el Instagram.
+   mensaje de la camisa elegida y el enlace a su foto, que WhatsApp
+   muestra como vista previa. Sin WhatsApp, abren el Instagram.
 ================================================== */
 const LUZTEN = {
   whatsapp: "573122308430",
-  instagram: "luz__ten"
+  instagram: "luz__ten",
+  sitio: "https://luzten.github.io"
 };
 
 /* Contacto */
@@ -17,8 +20,13 @@ const LUZTEN = {
   const wa = (LUZTEN.whatsapp || "").replace(/\D/g, "");
   const ig = (LUZTEN.instagram || "").replace(/^@/, "").trim();
   const profile = ig ? "https://www.instagram.com/" + encodeURIComponent(ig) + "/" : "";
+  const sitio = (LUZTEN.sitio || "").replace(/\/+$/, "");
   document.querySelectorAll("[data-wa]").forEach(function (a) {
-    if (wa) a.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(a.dataset.wa);
+    let text = a.dataset.wa;
+    /* En cada camisa, el mensaje lleva el enlace a su foto */
+    const item = a.closest(".rack-item");
+    if (item && item.dataset.slug && sitio) text += "\n" + sitio + "/camisa/" + item.dataset.slug + "/";
+    if (wa) a.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(text);
     else if (profile) a.href = profile;
     else return;
     a.target = "_blank";
@@ -199,6 +207,50 @@ const LUZTEN = {
     });
   });
 
+  /* Llevar a una camisa: desde la portada o desde un enlace como luzten.github.io/#jaguar */
+  const slugs = items.map(function (it) { return it.el.dataset.slug; });
+  function shirtFromHash() {
+    let h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    return h ? slugs.indexOf(h) : -1;
+  }
+  function goToShirt(i, smooth) {
+    const how = smooth ? "smooth" : "instant";
+    if (motion) {
+      const step = items.length > 1 ? dist / (items.length - 1) : 0;
+      const target = rack.getBoundingClientRect().top + window.scrollY + hold + i * step;
+      window.scrollTo({ top: target, behavior: how });
+      if (!smooth) s.sc = s.y = s.sp = null;
+    } else {
+      const el = items[i].el;
+      track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2, behavior: how });
+      items[i].mt = 180;
+      document.getElementById("coleccion").scrollIntoView({ behavior: how });
+    }
+    request();
+  }
+  /* Al entrar con un enlace a una camisa, se espera a que la página termine de acomodarse */
+  let landing = shirtFromHash();
+  function land() { if (landing >= 0) goToShirt(landing, false); }
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (type) {
+    window.addEventListener(type, function () { landing = -1; }, { passive: true, once: true });
+  });
+  setTimeout(function () { landing = -1; }, 4000);
+  document.addEventListener("click", function (e) {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const i = slugs.indexOf(a.getAttribute("href").slice(1));
+    if (i < 0) return;
+    e.preventDefault();
+    landing = -1;
+    if (history.replaceState) history.replaceState(null, "", "#" + slugs[i]);
+    goToShirt(i, true);
+  });
+  window.addEventListener("hashchange", function () {
+    const i = shirtFromHash();
+    if (i >= 0) goToShirt(i, true);
+  });
+
   /* Al llegar con el teclado a una camisa, el perchero la trae al centro */
   track.addEventListener("focusin", function (e) {
     if (!motion) return;
@@ -214,8 +266,8 @@ const LUZTEN = {
 
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", refresh);
-  window.addEventListener("load", refresh);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  window.addEventListener("load", function () { refresh(); land(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { refresh(); land(); });
   const onChange = function () {
     motion = !mq.matches;
     root.classList.toggle("js-motion", motion);
@@ -225,4 +277,5 @@ const LUZTEN = {
   if (mq.addEventListener) mq.addEventListener("change", onChange);
   else if (mq.addListener) mq.addListener(onChange);
   refresh();
+  land();
 })();

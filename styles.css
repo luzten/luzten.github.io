@@ -56,7 +56,9 @@ img { display: block; }
 .hero-photo { position: relative; width: min(540px, 88vw); margin: 0 auto; transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
 .hero-photo::before { content: ""; position: absolute; inset: -8% -14%; background: radial-gradient(closest-side, rgba(255, 228, 190, .26), rgba(255, 228, 190, .08) 55%, transparent 80%); pointer-events: none; }
 .hero-photo img { position: relative; width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .55)); }
-.sweep-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask: url(img/jaguar-back.webp) center / contain no-repeat; mask: url(img/jaguar-back.webp) center / contain no-repeat; }
+.sweep-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.hero-link { display: block; border-radius: 24px; }
+#hero-img:not([src]) { display: none; }
 .sweep { position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%; background: linear-gradient(90deg, rgba(255, 240, 215, 0), rgba(255, 240, 215, .55), rgba(255, 240, 215, 0)); transform: translateX(-160%) skewX(-16deg); mix-blend-mode: soft-light; pointer-events: none; opacity: 0; }
 
 /* Ventajas */

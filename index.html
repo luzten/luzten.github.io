@@ -12,7 +12,6 @@
 <meta property="og:image" content="https://luzten.github.io/img/og.jpg">
 <meta name="theme-color" content="#0F0E0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F0E0D'/%3E%3Cpath d='M44 8 L46 16 L54 18 L46 20 L44 28 L42 20 L34 18 L42 16 Z' fill='%23EADBC4'/%3E%3Ctext x='26' y='50' font-family='Arial Black,Arial,sans-serif' font-style='italic' font-size='34' font-weight='900' text-anchor='middle' fill='%23EADBC4'%3EL%3C/text%3E%3C/svg%3E">
-<link rel="preload" as="image" href="img/jaguar-back.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800;1,900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,7 +21,7 @@
     document.documentElement.classList.add("js-motion");
   }
 </script>
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -56,8 +55,33 @@
         </div>
       </div>
       <figure class="hero-photo" style="margin-top:0;margin-bottom:0">
-        <img src="img/jaguar-back.webp" width="640" height="640" alt="Espalda de la camisa Jaguar: un jaguar rugiendo sobre tela negra" fetchpriority="high">
-        <span class="sweep-wrap" aria-hidden="true"><span class="sweep"></span></span>
+        <a id="hero-link" class="hero-link" href="#coleccion">
+          <img id="hero-img" width="640" height="640" alt="" fetchpriority="high">
+          <span class="sweep-wrap" aria-hidden="true"><span class="sweep"></span></span>
+        </a>
+        <script>
+          /* Portada: una camisa al azar en cada visita (sin repetir la anterior).
+             Si agregas una camisa, súmala también a esta lista: ["nombre-de-archivo", "Nombre"] */
+          (function () {
+            var camisas = [["primate", "Primate"], ["jaguar", "Jaguar"], ["ram", "Ram Edition"], ["war", "War"],
+                           ["jaguar-wild", "Jaguar Wild"], ["doberman", "Doberman"], ["nofear", "No Fear"]];
+            var anterior = null;
+            try { anterior = localStorage.getItem("luzten-portada"); } catch (e) {}
+            var opciones = camisas.filter(function (c) { return c[0] !== anterior; });
+            var c = opciones[Math.floor(Math.random() * opciones.length)];
+            try { localStorage.setItem("luzten-portada", c[0]); } catch (e) {}
+            var src = "img/" + c[0] + "-back.webp";
+            var img = document.getElementById("hero-img");
+            img.src = src;
+            img.alt = "Espalda de la camisa " + c[1] + " de LUZTEN";
+            var link = document.getElementById("hero-link");
+            link.href = "#" + c[0];
+            link.setAttribute("aria-label", "Ver la camisa " + c[1] + " en la colección");
+            var sweep = link.querySelector(".sweep-wrap");
+            sweep.style.webkitMaskImage = sweep.style.maskImage = 'url("' + src + '")';
+          })();
+        </script>
+        <noscript><img src="img/jaguar-back.webp" width="640" height="640" alt="Espalda de la camisa Jaguar de LUZTEN"></noscript>
       </figure>
     </div>
   </section>
@@ -82,7 +106,7 @@
       <div class="rack-stage">
         <div class="rack-spot" aria-hidden="true"></div>
         <div class="rack-track">
-          <article class="rack-item">
+          <article class="rack-item" data-slug="primate">
             <div class="card"><div class="flip">
               <img class="face front" src="img/primate-front.webp" width="640" height="640" decoding="async" alt="Camisa Primate de frente: negra lavada con vivos blancos y el logo We are LUZTEN">
               <img class="face back" src="img/primate-back.webp" width="640" height="640" decoding="async" alt="Camisa Primate de espalda: un primate con visor rojo bajo el logo We are LUZTEN">
@@ -100,7 +124,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="jaguar">
             <div class="card"><div class="flip">
               <img class="face front" src="img/jaguar-front.webp" width="640" height="640" decoding="async" alt="Camisa Jaguar de frente: negra con LUZTEN en letras finas">
               <img class="face back" src="img/jaguar-back.webp" width="640" height="640" decoding="async" alt="Camisa Jaguar de espalda: un jaguar rugiendo con el nombre LUZTEN">
@@ -118,7 +142,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="ram">
             <div class="card"><div class="flip">
               <img class="face front" src="img/ram-front.webp" width="640" height="640" decoding="async" alt="Camisa Ram Edition de frente: negra con vivos blancos y LUZTEN en rojo">
               <img class="face back" src="img/ram-back.webp" width="640" height="640" decoding="async" alt="Camisa Ram Edition de espalda: cráneo de carnero con una serpiente y LUZTEN en rojo">
@@ -136,7 +160,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="war">
             <div class="card"><div class="flip">
               <img class="face front" src="img/war-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa War de frente: negra con Luzten en letras rojas">
               <img class="face back" src="img/war-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa War de espalda: un dragón verde y un tigre en combate bajo las palabras Luzten War">
@@ -154,7 +178,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="jaguar-wild">
             <div class="card"><div class="flip">
               <img class="face front" src="img/jaguar-wild-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Jaguar Wild de frente: gris lavada con LUZTEN en rojo">
               <img class="face back" src="img/jaguar-wild-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Jaguar Wild de espalda: un jaguar en trazos blancos bajo Luzten en rojo">
@@ -172,7 +196,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="doberman">
             <div class="card"><div class="flip">
               <img class="face front" src="img/doberman-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Doberman de frente: blanca con LUZTEN en negro">
               <img class="face back" src="img/doberman-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Doberman de espalda: un doberman con el logo Luzten Studio">
@@ -190,7 +214,7 @@
               </div>
             </div>
           </article>
-          <article class="rack-item">
+          <article class="rack-item" data-slug="nofear">
             <div class="card"><div class="flip">
               <img class="face front" src="img/nofear-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa No Fear de frente: gris lavada con LUZTEN al centro">
               <img class="face back" src="img/nofear-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa No Fear de espalda: una araña sobre su telaraña con la frase No Fear">
@@ -258,6 +282,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

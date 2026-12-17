@@ -8,6 +8,8 @@ Tienda de camisas LUZTEN. Es una página estática: no necesita servidor ni base
 - `styles.css`: los colores, la letra y el acomodo de todo.
 - `script.js`: los datos de contacto y el movimiento (el perchero y el giro de las camisas).
 - `img/`: las fotos de cada camisa, de frente y de espalda.
+- `img/compartir/`: una foto por camisa (1200 x 630, JPG) que WhatsApp muestra como vista previa.
+- `camisa/`: una página por camisa (por ejemplo `camisa/jaguar/`). WhatsApp la lee para mostrar la foto; quien la abre llega a esa camisa en la página.
 
 ## Verla en tu computador
 
@@ -20,12 +22,24 @@ Abre `script.js` y busca el bloque **CONFIGURACIÓN** al inicio:
 ```js
 const LUZTEN = {
   whatsapp: "573122308430", // con indicativo, sin + ni espacios
-  instagram: "luz__ten"    // sin @
+  instagram: "luz__ten",   // sin @
+  sitio: "https://luzten.github.io" // la dirección de la página
 };
 ```
 
-Con WhatsApp puesto, los botones de pedido abren WhatsApp con el mensaje de la camisa elegida. Sin WhatsApp, abren el Instagram.
+Con WhatsApp puesto, «Pedir esta camisa» abre WhatsApp con el mensaje de la camisa y el enlace a su foto (por ejemplo `https://luzten.github.io/camisa/jaguar/`). WhatsApp convierte ese enlace en una vista previa con la foto. Sin WhatsApp, los botones abren el Instagram.
+
+Si conectas un dominio propio (por ejemplo luzten.com), cambia `sitio` y las direcciones `https://luzten.github.io` dentro de cada `camisa/*/index.html`.
 
 ## Cambiar precios o agregar camisas
 
-En `index.html`, cada camisa es un bloque `<article class="rack-item">` dentro de la sección `#coleccion`. Cambia el nombre (`<h3>`), la descripción (`<p>`), el precio (`<span class="price">`) y el mensaje de pedido (`data-wa`). Para una camisa nueva, copia un bloque completo y pon sus fotos de frente y espalda en `img/`.
+En `index.html`, cada camisa es un bloque `<article class="rack-item">` dentro de la sección `#coleccion`. Cambia el nombre (`<h3>`), la descripción (`<p>`), el precio (`<span class="price">`) y el mensaje de pedido (`data-wa`). Para una camisa nueva:
+
+1. Copia un bloque `<article class="rack-item" data-slug="...">` completo y cambia `data-slug` por el nombre de archivo de la camisa (por ejemplo `tigre`).
+2. Pon sus fotos en `img/` como `tigre-front.webp` y `tigre-back.webp`.
+3. Súmala a la lista de la portada en `index.html` (busca `var camisas`), para que también pueda salir al azar.
+4. Copia la carpeta `camisa/jaguar/` como `camisa/tigre/`, cambia en su `index.html` el nombre, la descripción y la palabra `jaguar`, y pon su foto para compartir en `img/compartir/tigre.jpg`.
+
+## Portada al azar
+
+La camisa grande del inicio cambia en cada visita, sin repetir la de la vez anterior. Al tocarla, la página baja hasta esa camisa en la colección.
