@@ -1,0 +1,205 @@
+/* LUZTEN: datos de contacto y movimiento de la página */
+
+/* ================= CONFIGURACIÓN =================
+   whatsapp: número con indicativo de país, sin "+", espacios ni guiones.
+             Ejemplo: "573001234567"
+   instagram: usuario sin "@". Ejemplo: "luz__ten"
+   Con WhatsApp puesto, los botones de pedido abren WhatsApp con el
+   mensaje de la camisa elegida. Sin WhatsApp, abren el Instagram.
+================================================== */
+const LUZTEN = {
+  whatsapp: "",
+  instagram: "luz__ten"
+};
+
+/* Contacto */
+(function () {
+  const wa = (LUZTEN.whatsapp || "").replace(/\D/g, "");
+  const ig = (LUZTEN.instagram || "").replace(/^@/, "").trim();
+  const profile = ig ? "https://www.instagram.com/" + encodeURIComponent(ig) + "/" : "";
+  document.querySelectorAll("[data-wa]").forEach(function (a) {
+    if (wa) a.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(a.dataset.wa);
+    else if (profile) a.href = profile;
+    else return;
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+  if (wa) {
+    const pretty = wa.startsWith("57") && wa.length === 12
+      ? "+57 " + wa.slice(2, 5) + " " + wa.slice(5, 8) + " " + wa.slice(8)
+      : "+" + wa;
+    const link = document.getElementById("wa-link");
+    link.textContent = pretty;
+    link.href = "https://wa.me/" + wa;
+    link.target = "_blank";
+    link.rel = "noopener";
+    document.getElementById("wa-line").hidden = false;
+    document.getElementById("wa-main").hidden = false;
+  }
+  if (ig) {
+    const link = document.getElementById("ig-link");
+    link.textContent = "@" + ig;
+    link.href = profile;
+    document.getElementById("ig-line").hidden = false;
+    const igMain = document.getElementById("ig-main");
+    igMain.href = profile;
+    igMain.hidden = false;
+    if (wa) igMain.className = "btn btn-line";
+    const foot = document.getElementById("ig-foot");
+    foot.textContent = "Instagram @" + ig;
+    foot.href = profile;
+    foot.hidden = false;
+  }
+  if (wa || ig) document.getElementById("soon-line").hidden = true;
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
+
+/* Movimiento: el perchero avanza al bajar, con inercia suave,
+   y cada camisa gira bajo la luz para mostrar su espalda */
+(function () {
+  const root = document.documentElement;
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const hero = document.querySelector(".hero");
+  const rack = document.querySelector(".rack");
+  const sticky = rack.querySelector(".rack-sticky");
+  const track = rack.querySelector(".rack-track");
+  const counter = rack.querySelector(".rack-count");
+  const bar = rack.querySelector(".rack-bar span");
+  const steps = document.querySelector(".steps");
+  const items = Array.prototype.slice.call(track.querySelectorAll(".rack-item")).map(function (el) {
+    return { el: el, flip: el.querySelector(".flip"), btn: el.querySelector(".flip-btn"), m: 0, mt: 0, back: null };
+  });
+
+  let motion = root.classList.contains("js-motion");
+  let dist = 0, hold = 0, queued = false, last = 0;
+  /* Valores suavizados: siguen al scroll real con un pequeño retraso */
+  const s = { sc: null, y: null, sp: null };
+
+  function clamp(v) { return Math.min(1, Math.max(0, v)); }
+  function ease(t) { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); }
+
+  function measure() {
+    if (!motion) { rack.style.height = ""; return; }
+    const a = items[0].el, b = items[items.length - 1].el;
+    dist = (b.offsetLeft + b.offsetWidth / 2) - (a.offsetLeft + a.offsetWidth / 2);
+    hold = Math.round(window.innerHeight * 0.3);
+    rack.style.height = (sticky.offsetHeight + hold + dist) + "px";
+  }
+
+  function reset() {
+    rack.style.height = "";
+    track.style.transform = "";
+    bar.style.transform = "";
+    hero.style.removeProperty("--py");
+    hero.style.removeProperty("--bx");
+    steps.style.removeProperty("--p");
+    items.forEach(function (it) { it.el.style.removeProperty("--d"); });
+    s.sc = s.y = s.sp = null;
+  }
+
+  function frame(now) {
+    queued = false;
+    const dt = last ? Math.min(50, now - last) : 16;
+    last = now;
+    const k = 1 - Math.exp(-dt / 130);
+    const km = 1 - Math.exp(-dt / 150);
+    let active = false;
+    const vh = window.innerHeight;
+    const vw = sticky.clientWidth;
+    let x = 0, sc = 0;
+
+    if (motion) {
+      const tY = window.scrollY;
+      const tSc = Math.max(0, -rack.getBoundingClientRect().top);
+      const sr = steps.getBoundingClientRect();
+      const tSp = clamp((vh * 0.85 - sr.top) / (sr.height * 0.9));
+      if (s.sc === null) { s.sc = tSc; s.y = tY; s.sp = tSp; }
+      s.sc += (tSc - s.sc) * k;
+      s.y += (tY - s.y) * k;
+      s.sp += (tSp - s.sp) * k;
+      if (Math.abs(tSc - s.sc) > 0.15 || Math.abs(tY - s.y) > 0.15 || Math.abs(tSp - s.sp) > 0.0005) active = true;
+      else { s.sc = tSc; s.y = tY; s.sp = tSp; }
+
+      if (s.y < hero.offsetHeight + 200) {
+        hero.style.setProperty("--py", (s.y * 0.1).toFixed(2) + "px");
+        hero.style.setProperty("--bx", (-s.y * 0.06).toFixed(2) + "px");
+      }
+      sc = s.sc;
+      const moved = Math.min(dist, Math.max(0, sc - hold));
+      x = -moved;
+      const p = dist ? moved / dist : 0;
+      track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      bar.style.transform = "scaleX(" + (Math.min(sc, hold + dist) / (hold + dist)).toFixed(4) + ")";
+      const label = (Math.round(p * (items.length - 1)) + 1) + " de " + items.length;
+      if (counter.textContent !== label) counter.textContent = label;
+      steps.style.setProperty("--p", s.sp.toFixed(4));
+    }
+
+    const flipRange = Math.max(220, vw * 0.26);
+    items.forEach(function (it, i) {
+      let auto = 0;
+      if (motion) {
+        const c = it.el.offsetLeft + x + it.el.offsetWidth / 2;
+        const off = c - vw / 2;
+        it.el.style.setProperty("--d", clamp(Math.abs(off) / (vw * 0.55)).toFixed(4));
+        auto = 180 * (i === 0 ? ease(sc / hold) : ease((flipRange - off) / flipRange));
+        if (Math.abs(it.mt - it.m) > 0.3) { it.m += (it.mt - it.m) * km; active = true; }
+        else it.m = it.mt;
+      } else {
+        it.m = it.mt;
+      }
+      const deg = auto + it.m;
+      const lift = 1 - 0.045 * Math.abs(Math.sin(deg * Math.PI / 180));
+      it.flip.style.transform = "rotateY(" + deg.toFixed(2) + "deg) scale(" + lift.toFixed(4) + ")";
+      const norm = ((deg % 360) + 360) % 360;
+      const back = norm > 90 && norm < 270;
+      if (back !== it.back) {
+        it.back = back;
+        it.btn.textContent = back ? "Ver frente" : "Ver espalda";
+        it.btn.setAttribute("aria-pressed", back ? "true" : "false");
+      }
+    });
+
+    if (active) request();
+    else last = 0;
+  }
+
+  function request() {
+    if (!queued) { queued = true; window.requestAnimationFrame(frame); }
+  }
+  function refresh() { measure(); request(); }
+
+  items.forEach(function (it) {
+    it.btn.addEventListener("click", function () {
+      it.mt = it.mt ? 0 : 180;
+      request();
+    });
+  });
+
+  /* Al llegar con el teclado a una camisa, el perchero la trae al centro */
+  track.addEventListener("focusin", function (e) {
+    if (!motion) return;
+    const el = e.target.closest(".rack-item");
+    if (!el) return;
+    sticky.scrollLeft = 0;
+    track.scrollLeft = 0;
+    const i = items.findIndex(function (it) { return it.el === el; });
+    const step = items.length > 1 ? dist / (items.length - 1) : 0;
+    const target = rack.getBoundingClientRect().top + window.scrollY + hold + i * step;
+    window.scrollTo({ top: target, behavior: "instant" });
+  });
+
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", refresh);
+  window.addEventListener("load", refresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  const onChange = function () {
+    motion = !mq.matches;
+    root.classList.toggle("js-motion", motion);
+    if (!motion) reset();
+    refresh();
+  };
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+  refresh();
+})();
