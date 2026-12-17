@@ -8,7 +8,7 @@
    mensaje de la camisa elegida. Sin WhatsApp, abren el Instagram.
 ================================================== */
 const LUZTEN = {
-  whatsapp: "",
+  whatsapp: "573122308430",
   instagram: "luz__ten"
 };
 
@@ -35,6 +35,22 @@ const LUZTEN = {
     link.rel = "noopener";
     document.getElementById("wa-line").hidden = false;
     document.getElementById("wa-main").hidden = false;
+    /* Botón flotante de WhatsApp: se esconde mientras el perchero ocupa la pantalla o se ve el cierre */
+    const fab = document.getElementById("wa-fab");
+    fab.hidden = false;
+    const rackEl = document.querySelector(".rack");
+    const ctaEl = document.getElementById("pedido");
+    const toggleFab = function () {
+      const r = rackEl.getBoundingClientRect();
+      const c = ctaEl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pinned = r.top <= 1 && r.bottom >= vh - 1;
+      const ctaVisible = c.top < vh * 0.8 && c.bottom > 0;
+      fab.classList.toggle("is-away", pinned || ctaVisible || window.scrollY < 120);
+    };
+    window.addEventListener("scroll", toggleFab, { passive: true });
+    window.addEventListener("resize", toggleFab);
+    toggleFab();
   }
   if (ig) {
     const link = document.getElementById("ig-link");

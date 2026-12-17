@@ -19,7 +19,7 @@ Abre `script.js` y busca el bloque **CONFIGURACIÓN** al inicio:
 
 ```js
 const LUZTEN = {
-  whatsapp: "",            // con indicativo, sin + ni espacios. Ej: "573001234567"
+  whatsapp: "573122308430", // con indicativo, sin + ni espacios
   instagram: "luz__ten"    // sin @
 };
 ```
