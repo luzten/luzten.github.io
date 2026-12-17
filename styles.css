@@ -161,9 +161,9 @@ footer .brand { font-size: 22px; }
 .js-motion .hero-text > * { animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--j) * .09s); }
 
 @media (min-width: 760px) {
-  :root { --item: clamp(340px, 36vw, 620px); --gap: 5vw; }
-  .rack-buy { flex-direction: row; gap: 16px; margin-top: 6px; }
-  .rack-buy .rack-btns { margin-top: 0; }
+  :root { --item: clamp(340px, 44vw, 620px); --gap: 4vw; }
+  .rack-buy { flex-direction: row; gap: 16px; margin-top: 6px; width: max-content; }
+  .rack-buy .rack-btns { margin-top: 0; flex-wrap: nowrap; }
 }
 @media (max-width: 600px) {
   .nav { display: flex; justify-content: space-between; }
