@@ -94,7 +94,25 @@ const LUZTEN = {
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
   function ease(t) { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); }
 
+  /* Calcula cuánto alto ocupan los textos del perchero para que la camisa use todo el resto */
+  function fitCard() {
+    if (!motion) { root.style.removeProperty("--chrome"); return; }
+    const cs = getComputedStyle(sticky);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const head = rack.querySelector(".rack-head");
+    const foot = rack.querySelector(".rack-foot");
+    const headH = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom);
+    const footH = foot.offsetHeight + parseFloat(getComputedStyle(foot).marginTop);
+    let infoH = 0;
+    items.forEach(function (it) {
+      const card = it.el.querySelector(".card");
+      infoH = Math.max(infoH, it.el.offsetHeight - card.offsetHeight);
+    });
+    root.style.setProperty("--chrome", Math.ceil(pad + headH + footH + infoH + 6) + "px");
+  }
+
   function measure() {
+    fitCard();
     if (!motion) { rack.style.height = ""; return; }
     const a = items[0].el, b = items[items.length - 1].el;
     dist = (b.offsetLeft + b.offsetWidth / 2) - (a.offsetLeft + a.offsetWidth / 2);
