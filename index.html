@@ -22,7 +22,7 @@
     document.documentElement.classList.add("js-motion");
   }
 </script>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -71,13 +71,14 @@
     </div>
   </section>
 
-  <section id="coleccion" class="rack" aria-label="La colección">
+  <div id="coleccion" class="wrap rack-head">
+    <h2>La colección</h2>
+    <p class="hint-motion">Sigue bajando: cada camisa gira bajo la luz y te muestra su espalda.</p>
+    <p class="hint-static">Desliza para ver todas y toca «Ver espalda» para girarlas.</p>
+  </div>
+
+  <section class="rack" aria-label="La colección">
     <div class="rack-sticky">
-      <div class="wrap rack-head">
-        <h2>La colección</h2>
-        <p class="hint-motion">Sigue bajando: cada camisa gira bajo la luz y te muestra su espalda.</p>
-        <p class="hint-static">Desliza para ver todas y toca «Ver espalda» para girarlas.</p>
-      </div>
       <div class="rack-stage">
         <div class="rack-spot" aria-hidden="true"></div>
         <div class="rack-track">
@@ -236,8 +237,6 @@
         <p>Dinos qué camisa y qué talla quieres. Te respondemos con el total y el envío.</p>
       </div>
       <div class="cta-box">
-        <p id="wa-line" hidden><strong>WhatsApp:</strong> <a id="wa-link" href="#pedido"></a></p>
-        <p id="ig-line" hidden><strong>Instagram:</strong> <a id="ig-link" href="#pedido" target="_blank" rel="noopener"></a></p>
         <p id="soon-line">Muy pronto publicaremos aquí nuestros canales para pedidos.</p>
         <a href="#pedido" id="wa-main" class="btn btn-cream" data-wa="Hola LUZTEN, quiero hacer un pedido" hidden>Escribir por WhatsApp</a>
         <a href="#pedido" id="ig-main" class="btn btn-cream" target="_blank" rel="noopener" hidden>Escríbenos por Instagram</a>
@@ -259,6 +258,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=6"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

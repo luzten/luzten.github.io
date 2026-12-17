@@ -25,15 +25,6 @@ const LUZTEN = {
     a.rel = "noopener";
   });
   if (wa) {
-    const pretty = wa.startsWith("57") && wa.length === 12
-      ? "+57 " + wa.slice(2, 5) + " " + wa.slice(5, 8) + " " + wa.slice(8)
-      : "+" + wa;
-    const link = document.getElementById("wa-link");
-    link.textContent = pretty;
-    link.href = "https://wa.me/" + wa;
-    link.target = "_blank";
-    link.rel = "noopener";
-    document.getElementById("wa-line").hidden = false;
     document.getElementById("wa-main").hidden = false;
     /* Botón flotante de WhatsApp: se esconde mientras el perchero ocupa la pantalla o se ve el cierre */
     const fab = document.getElementById("wa-fab");
@@ -44,8 +35,9 @@ const LUZTEN = {
       const r = rackEl.getBoundingClientRect();
       const c = ctaEl.getBoundingClientRect();
       const vh = window.innerHeight;
-      const pinned = r.top <= 1 && r.bottom >= vh - 1;
-      const ctaVisible = c.top < vh * 0.8 && c.bottom > 0;
+      const intro = document.getElementById("coleccion").getBoundingClientRect();
+      const pinned = Math.min(r.top, intro.top) < vh && r.bottom > vh - 100;
+      const ctaVisible = c.top < vh * 0.6 && c.bottom > 0;
       fab.classList.toggle("is-away", pinned || ctaVisible || window.scrollY < 120);
     };
     window.addEventListener("scroll", toggleFab, { passive: true });
@@ -53,10 +45,6 @@ const LUZTEN = {
     toggleFab();
   }
   if (ig) {
-    const link = document.getElementById("ig-link");
-    link.textContent = "@" + ig;
-    link.href = profile;
-    document.getElementById("ig-line").hidden = false;
     const igMain = document.getElementById("ig-main");
     igMain.href = profile;
     igMain.hidden = false;
@@ -100,8 +88,9 @@ const LUZTEN = {
     const cs = getComputedStyle(sticky);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const head = rack.querySelector(".rack-head");
+    const headBox = head ? head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) : 0;
     const foot = rack.querySelector(".rack-foot");
-    const headH = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom);
+    const headH = headBox;
     const footH = foot.offsetHeight + parseFloat(getComputedStyle(foot).marginTop);
     let infoH = 0;
     items.forEach(function (it) {

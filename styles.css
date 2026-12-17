@@ -8,7 +8,7 @@
   --smoke: #A39B90;
   --line: #2B2825;
   --red: #C8241C;
-  --item: clamp(250px, 90vw, 400px);
+  --item: clamp(250px, 96vw, 480px);
   --gap: 14vw;
 }
 * { box-sizing: border-box; }
@@ -69,8 +69,9 @@ img { display: block; }
 
 /* Perchero */
 .rack { position: relative; }
-.rack-sticky { position: relative; display: flex; flex-direction: column; overflow: hidden; padding-top: 72px; padding-bottom: 48px; }
-.rack-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: clamp(10px, 2.4svh, 24px); width: 100%; }
+.rack-sticky { position: relative; display: flex; flex-direction: column; overflow: hidden; padding-top: 24px; padding-bottom: 48px; }
+/* Título de la colección: va antes del perchero fijo, así la camisa tiene más espacio */
+.rack-head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 88px; padding-bottom: 8px; }
 .rack-head h2 { margin: 0; font-size: clamp(32px, min(4.6vw, 6.6svh), 64px); line-height: 1.05; font-weight: 900; padding-top: .06em; }
 .rack-head p { margin: 0 auto; font-size: 16px; color: var(--smoke); max-width: 34em; }
 .rack-count { font-family: "Exo 2", sans-serif; font-style: italic; font-weight: 800; font-size: 20px; color: var(--cream); }
@@ -93,7 +94,7 @@ img { display: block; }
 .rack-info { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rack-item h3 { margin: 0; font-size: 30px; font-weight: 900; line-height: 1; }
 .edition { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--cream); opacity: .8; }
-.rack-item p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--smoke); max-width: 36ch; }
+.rack-item p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--smoke); max-width: min(56ch, 92vw); }
 .rack-buy { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .price { font-weight: 800; font-size: 22px; color: var(--cream); }
 .rack-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
@@ -161,7 +162,7 @@ footer .brand { font-size: 22px; }
 .js-motion .hero-text > * { animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.1s + var(--j) * .09s); }
 
 @media (min-width: 760px) {
-  :root { --item: clamp(340px, 44vw, 620px); --gap: 4vw; }
+  :root { --item: clamp(360px, 50vw, 780px); --gap: 3vw; }
   .rack-buy { flex-direction: row; gap: 16px; margin-top: 6px; width: max-content; }
   .rack-buy .rack-btns { margin-top: 0; flex-wrap: nowrap; }
 }
@@ -183,5 +184,5 @@ footer .brand { font-size: 22px; }
 }
 /* Pantallas muy bajas: se ocultan los textos secundarios del perchero para que los botones siempre quepan */
 @media (max-height: 560px) {
-  .js-motion .rack-head p, .js-motion .rack-item p { display: none; }
+  .js-motion .rack-item p { display: none; }
 }
