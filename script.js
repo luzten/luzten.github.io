@@ -339,6 +339,8 @@ const LUZTEN = {
     const view = views[current].dataset.view;
     views.forEach(function (b, k) { b.setAttribute("aria-pressed", k === current ? "true" : "false"); });
     zoomOut();
+    /* Las fotos de detalle se agrandan un poco en pantallas grandes para llenar el visor */
+    stage.classList.toggle("is-detail", view === "estampado" || view === "etiqueta" || view === "tela");
     const next = src(view);
     img.alt = "Camisa " + name + ", " + labels[view];
     if (img.getAttribute("src") !== next) {

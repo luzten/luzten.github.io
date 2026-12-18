@@ -234,6 +234,7 @@ html.zoom-open { overflow: hidden; }
 /* La foto se muestra a su tamaño real o más pequeña, nunca estirada, para que se vea nítida */
 #zoom-img { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: calc(100% - 32px); max-height: calc(100% - 32px); border-radius: 14px; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 #zoom-img.is-loading { opacity: 0; }
+.zoom-stage.is-detail #zoom-img { min-width: min(calc(100% - 32px), 620px); }
 .zoom-stage.is-zoomed #zoom-img { border-radius: 0; }
 .zoom-tip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(15, 14, 13, .76); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--text); font-size: 13px; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
 .zoom-stage.used .zoom-tip { opacity: 0; }
