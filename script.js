@@ -279,3 +279,164 @@ const LUZTEN = {
   refresh();
   land();
 })();
+
+/* Entrada: la luz se enciende sobre el logo y después se muestra la página.
+   Se salta al tocar, hacer clic, oprimir una tecla o mover la rueda del mouse. */
+(function () {
+  const root = document.documentElement;
+  const el = document.getElementById("entrada");
+  if (!el) return;
+  if (!root.classList.contains("intro")) { el.remove(); return; }
+  let done = false, started = false, tOut = 0;
+  function end() { root.classList.remove("intro"); el.remove(); }
+  function out() {
+    if (done) return;
+    done = true;
+    clearTimeout(tOut);
+    root.classList.remove("intro-hold");
+    if (!started) { end(); return; }
+    el.classList.add("out");
+    setTimeout(end, 720);
+  }
+  function go() {
+    if (done || started) return;
+    started = true;
+    el.classList.add("go");
+    tOut = setTimeout(out, 1350);
+  }
+  /* Espera la letra del logo (máximo 0,7 s) para que no cambie a mitad del encendido */
+  let font = Promise.resolve();
+  try { if (document.fonts && document.fonts.load) font = document.fonts.load('italic 900 1em "Exo 2"'); } catch (e) {}
+  Promise.race([font.catch(function () {}), new Promise(function (r) { setTimeout(r, 700); })]).then(go);
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (type) {
+    window.addEventListener(type, out, { passive: true, once: true });
+  });
+})();
+
+/* Visor "Ver de cerca": fotos grandes de cada camisa con lupa */
+(function () {
+  const dlg = document.getElementById("zoom");
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  const root = document.documentElement;
+  root.classList.add("has-zoom");
+  const track = document.querySelector(".rack-track");
+  const stage = document.getElementById("zoom-stage");
+  const img = document.getElementById("zoom-img");
+  const nameEl = document.getElementById("zoom-name");
+  const editionEl = document.getElementById("zoom-edition");
+  const descEl = document.getElementById("zoom-desc");
+  const waEl = document.getElementById("zoom-wa");
+  const views = Array.prototype.slice.call(dlg.querySelectorAll(".zoom-view"));
+  const labels = { espalda: "espalda", estampado: "estampado de cerca", frente: "frente", etiqueta: "etiqueta", tela: "tela de cerca" };
+  let slug = "", name = "", current = 0, pushed = false, opener = null;
+  let zoomed = false, scale = 2, down = null;
+
+  function clamp(v) { return Math.min(1, Math.max(0, v)); }
+  function src(view) { return "img/cerca/" + slug + "-" + view + ".webp"; }
+
+  function show(i) {
+    current = (i + views.length) % views.length;
+    const view = views[current].dataset.view;
+    views.forEach(function (b, k) { b.setAttribute("aria-pressed", k === current ? "true" : "false"); });
+    zoomOut();
+    const next = src(view);
+    img.alt = "Camisa " + name + ", " + labels[view];
+    if (img.getAttribute("src") !== next) {
+      img.classList.add("is-loading");
+      img.src = next;
+    }
+  }
+  img.addEventListener("load", function () { img.classList.remove("is-loading"); });
+  img.addEventListener("error", function () { img.classList.remove("is-loading"); });
+
+  function open(item) {
+    slug = item.dataset.slug;
+    name = item.querySelector("h3").textContent;
+    nameEl.textContent = name;
+    editionEl.textContent = item.querySelector(".edition").textContent;
+    descEl.textContent = item.querySelector(".rack-info p").textContent;
+    const buy = item.querySelector(".rack-btns .btn-cream");
+    waEl.href = buy.href;
+    waEl.target = buy.target || "";
+    waEl.rel = buy.rel || "";
+    views.forEach(function (b) { b.querySelector("img").src = src(b.dataset.view); });
+    stage.classList.remove("used");
+    opener = document.activeElement;
+    show(0);
+    dlg.showModal();
+    root.classList.add("zoom-open");
+    /* El botón "atrás" del celular cierra el visor en vez de salir de la página */
+    try { history.pushState({ luztenZoom: true }, ""); pushed = true; } catch (e) { pushed = false; }
+  }
+  function close() { if (dlg.open) dlg.close(); }
+
+  dlg.addEventListener("close", function () {
+    root.classList.remove("zoom-open");
+    zoomOut();
+    if (pushed) { pushed = false; history.back(); }
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
+  });
+  window.addEventListener("popstate", function () {
+    if (dlg.open) { pushed = false; dlg.close(); }
+  });
+
+  track.addEventListener("click", function (e) {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    open(card.closest(".rack-item"));
+  });
+  dlg.querySelector(".zoom-close").addEventListener("click", close);
+  /* Clic fuera del visor (en computador) lo cierra */
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+  views.forEach(function (b, k) { b.addEventListener("click", function () { show(k); }); });
+  dlg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { show(current + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { show(current - 1); e.preventDefault(); }
+  });
+
+  /* Lupa: un toque o clic acerca donde se tocó. Acercada, la foto sigue al mouse o al dedo.
+     Sin acercar, deslizar el dedo a los lados cambia de foto. */
+  let originX = .5, originY = .5;
+  function setOrigin(e) {
+    const r = stage.getBoundingClientRect();
+    const w = img.offsetWidth, h = img.offsetHeight;
+    if (!w || !h) return;
+    originX = clamp((e.clientX - r.left - img.offsetLeft) / w);
+    originY = clamp((e.clientY - r.top - img.offsetTop) / h);
+    img.style.transformOrigin = (originX * 100).toFixed(2) + "% " + (originY * 100).toFixed(2) + "%";
+  }
+  function zoomIn(e) {
+    const shown = img.offsetWidth;
+    if (!shown || !img.naturalWidth) return;
+    scale = Math.max(1.6, Math.min(2.6, 2 * img.naturalWidth / shown));
+    setOrigin(e);
+    zoomed = true;
+    stage.classList.add("is-zoomed", "used");
+    img.style.transform = "scale(" + scale.toFixed(3) + ")";
+  }
+  function zoomOut() {
+    zoomed = false;
+    stage.classList.remove("is-zoomed");
+    img.style.transform = "";
+  }
+  stage.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") zoomOut(); });
+  stage.addEventListener("pointermove", function (e) {
+    if (zoomed && (e.pointerType === "mouse" || down)) setOrigin(e);
+  });
+  stage.addEventListener("pointerdown", function (e) {
+    down = { x: e.clientX, y: e.clientY };
+    if (e.pointerType !== "mouse") { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+  });
+  stage.addEventListener("pointerup", function (e) {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) + Math.abs(dy) <= 10) {
+      if (zoomed) zoomOut(); else zoomIn(e);
+    } else if (!zoomed && e.pointerType !== "mouse" && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      stage.classList.add("used");
+      show(current + (dx < 0 ? 1 : -1));
+    }
+  });
+  stage.addEventListener("pointercancel", function () { down = null; });
+})();

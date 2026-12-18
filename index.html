@@ -16,18 +16,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800;1,900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
-  /* Activa las animaciones antes de pintar la página (si la persona no pidió reducir movimiento) */
+  /* Activa las animaciones antes de pintar la página (si la persona no pidió reducir movimiento).
+     La entrada con luces sale una vez por visita; si algo falla, se quita sola a los 4,5 segundos. */
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.classList.add("js-motion");
+    var r = document.documentElement;
+    r.classList.add("js-motion");
+    var visto = null;
+    try { visto = sessionStorage.getItem("luzten-intro"); sessionStorage.setItem("luzten-intro", "1"); } catch (e) {}
+    if (!visto) {
+      r.classList.add("intro", "intro-hold");
+      setTimeout(function () { r.classList.remove("intro", "intro-hold"); }, 4500);
+    }
   }
 </script>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="currentColor"/></symbol>
+  <symbol id="lupa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></g></symbol>
+  <symbol id="cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
+
+<!-- Entrada: la luz se enciende sobre el logo -->
+<div id="entrada" class="intro-screen" aria-hidden="true">
+  <div class="intro-beam"></div>
+  <div class="intro-logo">
+    <span class="intro-off">LUZTEN<svg class="star"><use href="#star"/></svg></span>
+    <span class="intro-on">LUZTEN<svg class="star"><use href="#star"/></svg></span>
+  </div>
+  <p class="intro-sub">Clothing Co.</p>
+</div>
 
 <p class="topbar">Colección Reino Animal, hecha en Buesaco, Nariño.</p>
 
@@ -110,7 +130,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/primate-front.webp" width="640" height="640" decoding="async" alt="Camisa Primate de frente: negra lavada con vivos blancos y el logo We are LUZTEN">
               <img class="face back" src="img/primate-back.webp" width="640" height="640" decoding="async" alt="Camisa Primate de espalda: un primate con visor rojo bajo el logo We are LUZTEN">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa Primate"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Edición Core</span>
               <h3>Primate</h3>
@@ -128,7 +150,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/jaguar-front.webp" width="640" height="640" decoding="async" alt="Camisa Jaguar de frente: negra con LUZTEN en letras finas">
               <img class="face back" src="img/jaguar-back.webp" width="640" height="640" decoding="async" alt="Camisa Jaguar de espalda: un jaguar rugiendo con el nombre LUZTEN">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa Jaguar"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Edición Core</span>
               <h3>Jaguar</h3>
@@ -146,7 +170,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/ram-front.webp" width="640" height="640" decoding="async" alt="Camisa Ram Edition de frente: negra con vivos blancos y LUZTEN en rojo">
               <img class="face back" src="img/ram-back.webp" width="640" height="640" decoding="async" alt="Camisa Ram Edition de espalda: cráneo de carnero con una serpiente y LUZTEN en rojo">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa Ram Edition"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Colección Reino Animal</span>
               <h3>Ram Edition</h3>
@@ -164,7 +190,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/war-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa War de frente: negra con Luzten en letras rojas">
               <img class="face back" src="img/war-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa War de espalda: un dragón verde y un tigre en combate bajo las palabras Luzten War">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa War"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Dragón vs tigre</span>
               <h3>War</h3>
@@ -182,7 +210,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/jaguar-wild-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Jaguar Wild de frente: gris lavada con LUZTEN en rojo">
               <img class="face back" src="img/jaguar-wild-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Jaguar Wild de espalda: un jaguar en trazos blancos bajo Luzten en rojo">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa Jaguar Wild"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Wild Edition</span>
               <h3>Jaguar Wild</h3>
@@ -200,7 +230,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/doberman-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Doberman de frente: blanca con LUZTEN en negro">
               <img class="face back" src="img/doberman-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa Doberman de espalda: un doberman con el logo Luzten Studio">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa Doberman"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Luzten Studio</span>
               <h3>Doberman</h3>
@@ -218,7 +250,9 @@
             <div class="card"><div class="flip">
               <img class="face front" src="img/nofear-front.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa No Fear de frente: gris lavada con LUZTEN al centro">
               <img class="face back" src="img/nofear-back.webp" width="640" height="640" decoding="async" loading="lazy" alt="Camisa No Fear de espalda: una araña sobre su telaraña con la frase No Fear">
-            </div></div>
+            </div>
+              <button type="button" class="zoom-btn" aria-label="Ver de cerca la camisa No Fear"><svg aria-hidden="true"><use href="#lupa"/></svg><span>Ver de cerca</span></button>
+            </div>
             <div class="rack-info">
               <span class="edition">Edición Core</span>
               <h3>No Fear</h3>
@@ -269,6 +303,35 @@
   </section>
 </main>
 
+<!-- Visor "Ver de cerca": se abre al tocar una camisa -->
+<dialog id="zoom" class="zoom" aria-labelledby="zoom-name">
+  <div class="zoom-in">
+    <button type="button" class="zoom-close" aria-label="Cerrar"><svg aria-hidden="true"><use href="#cerrar"/></svg></button>
+    <div class="zoom-stage" id="zoom-stage">
+      <img id="zoom-img" alt="">
+      <p class="zoom-tip" aria-hidden="true"><span class="tip-mouse">Haz clic en la foto para acercar</span><span class="tip-touch">Toca la foto para acercar o desliza para ver otra</span></p>
+    </div>
+    <div class="zoom-side">
+      <div class="zoom-head">
+        <span class="edition" id="zoom-edition"></span>
+        <h2 id="zoom-name"></h2>
+        <p id="zoom-desc"></p>
+      </div>
+      <div class="zoom-views" role="group" aria-label="Fotos de la camisa">
+        <button type="button" class="zoom-view" data-view="espalda" aria-pressed="true"><img alt=""><span>Espalda</span></button>
+        <button type="button" class="zoom-view" data-view="estampado" aria-pressed="false"><img alt=""><span>Estampado</span></button>
+        <button type="button" class="zoom-view" data-view="frente" aria-pressed="false"><img alt=""><span>Frente</span></button>
+        <button type="button" class="zoom-view" data-view="etiqueta" aria-pressed="false"><img alt=""><span>Etiqueta</span></button>
+        <button type="button" class="zoom-view" data-view="tela" aria-pressed="false"><img alt=""><span>Tela</span></button>
+      </div>
+      <div class="zoom-buy">
+        <span class="price">$85.000</span>
+        <a href="#pedido" id="zoom-wa" class="btn btn-cream">Pedir esta camisa</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <a href="#pedido" id="wa-fab" class="wa-fab is-away" data-wa="Hola LUZTEN, quiero hacer un pedido" aria-label="Escríbenos por WhatsApp" hidden>
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-4-1L3 20.5l1.6-5.2a8.4 8.4 0 0 1-1.1-4A8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
   <span>WhatsApp</span>
@@ -282,6 +345,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
